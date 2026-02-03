@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive 100-Item Exam</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --light-text: #ecf0f1;
+            --card-bg: #ffffff;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styling */
+        aside {
+            width: var(--sidebar-width);
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #ddd;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        aside header {
+            padding: 20px;
+            background-color: var(--secondary-color);
+            text-align: center;
+        }
+
+        aside h2 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        aside nav {
+            flex: 1;
+        }
+
+        aside nav button {
+            background: none;
+            border: none;
+            width: 100%;
+            padding: 15px 20px;
+            text-align: left;
+            color: #bdc3c7;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1rem;
+            border-left: 4px solid transparent;
+            display: flex;
+            align-items: center;
+        }
+
+        aside nav button:hover {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        aside nav button.active {
+            background-color: var(--secondary-color);
+            color: var(--accent-color);
+            border-left: 4px solid var(--accent-color);
+            font-weight: bold;
+        }
+
+        /* Creator Button Styling */
+        .creator-btn {
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--accent-color);
+            font-weight: bold;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .creator-icon {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* Score Board in Sidebar */
+        .score-board {
+            padding: 20px;
+            background-color: #233140;
+            border-top: 1px solid #3d566e;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Main Content Area */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            position: relative;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .subject-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .subject-section.active {
+            display: block;
+        }
+
+        h1.subject-title {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        /* Question Cards */
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e0e0e0;
+        }
+
+        .question-card.review-mode {
+            border-left: 5px solid var(--error-color);
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #f9f9f9;
+            border-color: var(--accent-color);
+        }
+
+        .option-label input {
+            margin-right: 15px;
+            accent-color: var(--accent-color);
+            transform: scale(1.2);
+        }
+
+        /* Feedback Styling */
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .feedback.correct {
+            display: block;
+            background-color: rgba(39, 174, 96, 0.1);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .feedback.wrong {
+            display: block;
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+
+        /* Creator Profile Card Styling */
+        .creator-card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            margin: 50px auto;
+        }
+
+        .creator-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 4px solid var(--accent-color);
+        }
+
+        .creator-name {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .creator-role {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .creator-desc {
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        /* Action Buttons */
+        .action-bar {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding: 15px 0;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn-submit {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-reset {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                height: auto;
+            }
+
+            aside {
+                width: 100%;
+                height: auto;
+                overflow-x: auto;
+                white-space: nowrap;
+                flex-direction: row;
+                align-items: center;
+            }
+
+            aside nav {
+                display: flex;
+            }
+
+            aside nav button {
+                width: auto;
+                border-left: none;
+                border-bottom: 4px solid transparent;
+                padding: 15px 10px;
+            }
+
+            aside nav button.active {
+                border-bottom: 4px solid var(--accent-color);
+                border-left: none;
+            }
+
+            .creator-btn {
+                margin-top: 0;
+                margin-left: 20px;
+                border-top: none;
+                border-left: 1px solid rgba(255, 255, 255, 0.2);
+                padding-left: 15px;
+            }
+
+            .score-board {
+                display: none;
+            }
+
+            main {
+                overflow: visible;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside>
+        <header>
+            <h2>Exam Portal</h2>
+            <small>100 Items</small>
+        </header>
+        <nav id="nav-menu">
+            <button class="nav-btn active" onclick="showSection('science')">Science</button>
+            <button class="nav-btn" onclick="showSection('logical')">Logical Reasoning</button>
+            <button class="nav-btn" onclick="showSection('english')">English</button>
+            <button class="nav-btn" onclick="showSection('math')">Math & Research</button>
+            <button class="nav-btn" onclick="showSection('mistakes')">
+                <span style="margin-right:8px;">❌</span> Wrong Answers
+            </button>
+
+            <!-- Creator Button -->
+            <button class="nav-btn creator-btn" onclick="showSection('creator')">
+                <span class="creator-icon">👨‍💻</span> Creator
+            </button>
+        </nav>
+
+        <div class="score-board">
+            <div class="score-item">
+                <span>Correct:</span>
+                <span id="score-correct" style="color: var(--success-color); font-weight: bold;">0</span>
+            </div>
+            <div class="score-item">
+                <span>Wrong:</span>
+                <span id="score-wrong" style="color: var(--error-color); font-weight: bold;">0</span>
+            </div>
+            <div class="score-item" style="margin-top:10px; padding-top:10px; border-top:1px solid #444;">
+                <span>Progress:</span>
+                <span id="progress-text">0/100</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <div class="container">
+
+            <!-- SCIENCE SECTION -->
+            <section id="science" class="subject-section active">
+                <h1 class="subject-title">Science</h1>
+                <div id="science-questions"></div>
+            </section>
+
+            <!-- LOGICAL SECTION -->
+            <section id="logical" class="subject-section">
+                <h1 class="subject-title">Logical Reasoning</h1>
+                <div id="logical-questions"></div>
+            </section>
+
+            <!-- ENGLISH SECTION -->
+            <section id="english" class="subject-section">
+                <h1 class="subject-title">English</h1>
+                <div id="english-questions"></div>
+            </section>
+
+            <!-- MATH SECTION -->
+            <section id="math" class="subject-section">
+                <h1 class="subject-title">Math & Research</h1>
+                <div id="math-questions"></div>
+            </section>
+
+            <!-- MISTAKES SECTION -->
+            <section id="mistakes" class="subject-section">
+                <h1 class="subject-title" style="color: var(--error-color);">My Wrong Answers</h1>
+                <p style="margin-bottom: 20px;">Review your incorrect responses here. The correct answer is highlighted.
+                </p>
+                <div id="mistakes-container">
+                    <p style="color: #777; font-style: italic;">No wrong answers yet! Keep trying.</p>
+                </div>
+            </section>
+
+            <!-- CREATOR SECTION -->
+            <section id="creator" class="subject-section">
+                <div class="creator-card">
+                    <img src="https://api.dicebear.com/7.x/initials/svg?seed=ChristianPaulElep&backgroundColor=2c3e50"
+                        alt="Creator Avatar" class="creator-avatar">
+                    <h1 class="creator-name">Christian Paul Elep</h1>
+                    <p class="creator-role">Web Developer & Creator</p>
+                    <p class="creator-desc">
+                        Passionate about creating interactive educational tools.
+                        This 100-item exam portal was designed to help students master Science,
+                        Logic, English, and Math efficiently.
+                    </p>
+                    <button class="btn-reset" onclick="showSection('science')">Back to Exam</button>
+                </div>
+            </section>
+
+        </div>
+
+        <div class="action-bar" id="action-bar">
+            <button class="btn-reset" onclick="resetExam()">Reset Exam</button>
+        </div>
+    </main>
+
+    <script>
+        // --- DATASET: 100 ITEMS ---
+        const questionsDB = [
+            // SCIENCE (25 Items)
+            { id: 1, subject: 'science', q: "What is the formula for density?", options: ["Mass x Volume", "Mass / Volume", "Volume / Mass", "Mass + Volume"], a: 1 },
+            { id: 2, subject: 'science', q: "Which part of the eye contains the highest density of light receptors?", options: ["Optic Nerve", "Retina", "Fovea", "Iris"], a: 2 },
+            { id: 3, subject: 'science', q: "In the periodic table, metallic properties generally ________ as you move from left to right.", options: ["Increase", "Decrease", "Stay the same", "Disappear"], a: 1 },
+            { id: 4, subject: 'science', q: "Atomic size generally ________ down a group.", options: ["Decreases", "Increases", "Remains constant", "Fluctuates"], a: 1 },
+            { id: 5, subject: 'science', q: "Which organelle is known as the powerhouse of the cell?", options: ["Nucleus", "Ribosome", "Mitochondria", "Lysosome"], a: 2 },
+            { id: 6, subject: 'science', q: "Which phase of the cell cycle involves DNA replication?", options: ["Prophase", "S Phase", "Cytokinesis", "Anaphase"], a: 1 },
+            { id: 7, subject: 'science', q: "A diploid cell contains:", options: ["One set of chromosomes", "Two sets of chromosomes", "No chromosomes", "Four sets of chromosomes"], a: 1 },
+            { id: 8, subject: 'science', q: "A haploid cell contains:", options: ["Two sets of chromosomes", "One set of chromosomes", "Three sets of chromosomes", "Four sets of chromosomes"], a: 1 },
+            { id: 9, subject: 'science', q: "What is the primary output of Photosynthesis?", options: ["Carbon Dioxide and Water", "Glucose and Oxygen", "ATP and Nitrogen", "Sunlight"], a: 1 },
+            { id: 10, subject: 'science', q: "In Mendelian inheritance, 'Bb' represents:", options: ["Homozygous Dominant", "Homozygous Recessive", "Heterozygous", "Hemizygous"], a: 2 },
+            { id: 11, subject: 'science', q: "The physical expression of a gene is called:", options: ["Genotype", "Phenotype", "Allele", "Karyotype"], a: 1 },
+            { id: 12, subject: 'science', q: "The genetic makeup of an organism is called:", options: ["Phenotype", "Genotype", "Prototype", "Biotype"], a: 1 },
+            { id: 13, subject: 'science', q: "What does 'molality' measure?", options: ["Moles of solute per liter of solution", "Moles of solute per kg of solvent", "Grams of solute per liter", "Moles of solvent per kg of solute"], a: 1 },
+            { id: 14, subject: 'science', q: "Which interaction involves one organism benefiting and the other being harmed?", options: ["Mutualism", "Commensalism", "Parasitism", "Amensalism"], a: 2 },
+            { id: 15, subject: 'science', q: "Which interaction involves both organisms benefiting?", options: ["Competition", "Predation", "Mutualism", "Parasitism"], a: 2 },
+            { id: 16, subject: 'science', q: "What is the powerhouse of the cell (BBM Question)?", options: ["Nucleus", "Mitochondria", "Golgi Body", "Chloroplast"], a: 1 },
+            { id: 17, subject: 'science', q: "Which cell organelle controls protein synthesis?", options: ["Ribosome", "Lysosome", "Vacuole", "Cell Wall"], a: 0 },
+            { id: 18, subject: 'science', q: "The Fovea is responsible for:", options: ["Peripheral vision", "Night vision", "Sharp central vision", "Tear production"], a: 2 },
+            { id: 19, subject: 'science', q: "Which metal is liquid at room temperature?", options: ["Lead", "Iron", "Mercury", "Silver"], a: 2 },
+            { id: 20, subject: 'science', q: "Which organelle stores water and nutrients?", options: ["Ribosome", "Vacuole", "Chloroplast", "Centrosome"], a: 1 },
+            { id: 21, subject: 'science', q: "In a cross between Tt and Tt, what is the phenotypic ratio?", options: ["3:1", "1:1", "1:2:1", "4:0"], a: 0 },
+            { id: 22, subject: 'science', q: "Which is NOT a phase of Mitosis?", options: ["Prophase", "Interphase", "Metaphase", "Telophase"], a: 1 },
+            { id: 23, subject: 'science', q: "Chlorophyll is found in:", options: ["Mitochondria", "Chloroplasts", "Nucleus", "Ribosomes"], a: 1 },
+            { id: 24, subject: 'science', q: "Which of the following is a product of light-dependent reactions?", options: ["Glucose", "Oxygen", "Carbon Dioxide", "Water"], a: 1 },
+            { id: 25, subject: 'science', q: "What is the unit of density?", options: ["kg/m", "g/L", "N/m", "J/s"], a: 1 },
+
+            // LOGICAL REASONING (15 Items)
+            { id: 26, subject: 'logical', q: "Complete the sequence: January, February, March, ______.", options: ["May", "June", "April", "July"], a: 2 },
+            { id: 27, subject: 'logical', q: "Find the next number: 2, 4, 8, 16, ______.", options: ["24", "32", "30", "18"], a: 1 },
+            { id: 28, subject: 'logical', q: "Bird is to Fly as Fish is to ______.", options: ["Swim", "Water", "Gills", "Wings"], a: 0 },
+            { id: 29, subject: 'logical', q: "If A > B and B > C, then:", options: ["A = C", "A < C", "A > C", "C > A"], a: 2 },
+            { id: 30, subject: 'logical', q: "Select the odd one out:", options: ["Triangle", "Square", "Circle", "Cube"], a: 3 },
+            { id: 31, subject: 'logical', q: "Complete: Monday, Wednesday, Friday, ______.", options: ["Saturday", "Sunday", "Tuesday", "Thursday"], a: 1 },
+            { id: 32, subject: 'logical', q: "Dog is to Puppy as Cat is to ______.", options: ["Kitten", "Calf", "Cub", "Foal"], a: 0 },
+            { id: 33, subject: 'logical', q: "Find the missing number: 3, 6, 9, 12, ______.", options: ["14", "15", "16", "18"], a: 1 },
+            { id: 34, subject: 'logical', q: "Which word does not belong?", options: ["Mercury", "Venus", "Mars", "Sun"], a: 3 },
+            { id: 35, subject: 'logical', q: "If all roses are flowers and some flowers are red, then:", options: ["All roses are red", "Some roses are red", "No roses are red", "None of the above definitely"], a: 3 },
+            { id: 36, subject: 'logical', q: "Pattern: 5, 10, 20, 40, ______.", options: ["60", "80", "50", "45"], a: 1 },
+            { id: 37, subject: 'logical', q: "Library is to Book as Museum is to ______.", options: ["Art", "Curator", "History", "Artifact"], a: 3 },
+            { id: 38, subject: 'logical', q: "Select the odd one out:", options: ["Apple", "Banana", "Carrot", "Grape"], a: 2 },
+            { id: 39, subject: 'logical', q: "Sequence: A, C, E, G, ______.", options: ["H", "I", "J", "K"], a: 1 },
+            { id: 40, subject: 'logical', q: "If today is Tuesday, what day will it be after 3 days?", options: ["Friday", "Saturday", "Thursday", "Sunday"], a: 0 },
+
+            // ENGLISH (30 Items)
+            { id: 41, subject: 'english', q: "Which is a figure of speech comparing two things using 'like' or 'as'?", options: ["Metaphor", "Simile", "Personification", "Hyperbole"], a: 1 },
+            { id: 42, subject: 'english', q: "Identify the noun in: 'The quick brown fox jumps.'", options: ["Quick", "Fox", "Jumps", "Brown"], a: 1 },
+            { id: 43, subject: 'english', q: "What does the idiom 'Break a leg' mean?", options: ["Get injured", "Good luck", "Run fast", "Be careful"], a: 1 },
+            { id: 44, subject: 'english', q: "Choose the correct verb: 'The team _______ winning.'", options: ["is", "are", "were", "have"], a: 0 },
+            { id: 45, subject: 'english', q: "'Simple and Compound Sentence' refers to:", options: ["Sentence structure", "Vocabulary", "Grammar", "Punctuation"], a: 0 },
+            { id: 46, subject: 'english', q: "The cat is ____ the table.", options: ["in", "at", "under", "with"], a: 2 },
+            { id: 47, subject: 'english', q: "I like tea ______ I dislike coffee.", options: ["or", "so", "but", "and"], a: 2 },
+            { id: 48, subject: 'english', q: "Context clue: 'The amiable waiter smiled at everyone.' Amiable means:", options: ["Friendly", "Angry", "Tired", "Slow"], a: 0 },
+            { id: 49, subject: 'english', q: "Context clue: 'The fruit was edible, so we ate it.' Edible means:", options: ["Poisonous", "Safe to eat", "Expensive", "Rare"], a: 1 },
+            { id: 50, subject: 'english', q: "A synonym for 'Happy' is:", options: ["Sad", "Joyful", "Angry", "Tired"], a: 1 },
+            { id: 51, subject: 'english', q: "An antonym for 'Fast' is:", options: ["Quick", "Rapid", "Slow", "Speedy"], a: 2 },
+            { id: 52, subject: 'english', q: "'Serility' (Seniorility) refers to:", options: ["Youth", "Old Age", "Infancy", "Teenage"], a: 1 },
+            { id: 53, subject: 'english', q: "Kith and _____ is a common phrase.", options: ["Kin", "Friends", "Family", "Strangers"], a: 0 },
+            { id: 54, subject: 'english', q: "Identify the preposition: 'She walked through the door.'", options: ["She", "Walked", "Through", "Door"], a: 2 },
+            { id: 55, subject: 'english', q: "Identify the conjunction: 'I will go if you go.'", options: ["I", "Will", "If", "Go"], a: 2 },
+            { id: 56, subject: 'english', q: "'The sun smiled down.' is an example of:", options: ["Simile", "Metaphor", "Personification", "Irony"], a: 2 },
+            { id: 57, subject: 'english', q: "Subject-Verb Agreement: 'They _______ playing.'", options: ["is", "was", "are", "has"], a: 2 },
+            { id: 58, subject: 'english', q: "Which is a compound sentence?", options: ["I run.", "I run and I jump.", "Because I run, I am fast.", "Running is fun."], a: 1 },
+            { id: 59, subject: 'english', q: "Antonym for 'Detestable' (Hateful):", options: ["Lovely", "Bad", "Mean", "Awful"], a: 0 },
+            { id: 60, subject: 'english', q: "Hyperbole is:", options: ["A contradiction", "Exaggeration", "A comparison", "A literal statement"], a: 1 },
+            { id: 61, subject: 'english', q: "Identify the verb: 'Birds fly south.'", options: ["Birds", "Fly", "South", "The"], a: 1 },
+            { id: 62, subject: 'english', q: "Meaning of 'Bite the bullet':", options: ["Eat something hard", "Face a difficult situation", "Go to the dentist", "Shoot a gun"], a: 1 },
+            { id: 63, subject: 'english', q: "Which is a part of speech?", options: ["Table", "Adjective", "Apple", "Run"], a: 1 },
+            { id: 64, subject: 'english', q: "Context clue: 'The cacophony was deafening.' Cacophony means:", options: ["Loud harsh noise", "Beautiful music", "Silence", "Whisper"], a: 0 },
+            { id: 65, subject: 'english', q: "Synonym for 'Benevolent':", options: ["Kind", "Cruel", "Mean", "Evil"], a: 0 },
+            { id: 66, subject: 'english', q: "Antonym for 'Antique':", options: ["Rare", "Old", "Modern", "Ancient"], a: 2 },
+            { id: 67, subject: 'english', q: "Metaphor example:", options: ["He is like a lion", "He is a lion", "He runs fast", "He roars"], a: 1 },
+            { id: 68, subject: 'english', q: "'She is as busy as a bee.' is a:", options: ["Metaphor", "Simile", "Personification", "Alliteration"], a: 1 },
+            { id: 69, subject: 'english', q: "Subject-Verb: 'Each of the students _______ a book.'", options: ["have", "has", "are", "were"], a: 1 },
+            { id: 70, subject: 'english', q: "Identify the adverb: 'He runs quickly.'", options: ["He", "Runs", "Quickly", "The"], a: 2 },
+
+            // MATH & RESEARCH (30 Items)
+            { id: 71, subject: 'math', q: "A set can be represented by:", options: ["Graph", "Venn Diagram", "List", "All of the above"], a: 3 },
+            { id: 72, subject: 'math', q: "Solve: 3 > 2x", options: ["x < 1.5", "x > 1.5", "x < 3", "x > 3"], a: 0 },
+            { id: 73, subject: 'math', q: "Simplify: (x^2)^3", options: ["x^5", "x^6", "x^9", "x^8"], a: 1 },
+            { id: 74, subject: 'math', q: "If you buy a share of Apple, you:", options: ["Lend them money", "Own a part of the company", "Work for them", "Sell them products"], a: 1 },
+            { id: 75, subject: 'math', q: "Debts that a bank has are called:", options: ["Assets", "Liabilities", "Capital", "Profit"], a: 1 },
+            { id: 76, subject: 'math', q: "Simple Interest formula is:", options: ["PRT", "P/R/T", "P+R+T", "PRT/100"], a: 3 },
+            { id: 77, subject: 'math', q: "If you pay a part of the price upfront, it is called:", options: ["Interest", "Loan", "Down-payment", "Mortgage"], a: 2 },
+            { id: 78, subject: 'math', q: "Negation of 'All birds fly' is:", options: ["All birds do not fly", "Some birds do not fly", "No birds fly", "Some birds fly"], a: 1 },
+            { id: 79, subject: 'math', q: "In logic, 'p -> q' is a:", options: ["Conjunction", "Disjunction", "Conditional", "Biconditional"], a: 2 },
+            { id: 80, subject: 'math', q: "A p-value of 0.03 means:", options: ["Results are significant", "Results are not significant", "Data is normal", "Sample is large"], a: 0 },
+            { id: 81, subject: 'math', q: "The Normal Distribution curve is shaped like:", options: ["Square", "Triangle", "Bell", "Line"], a: 2 },
+            { id: 82, subject: 'math', q: "Mean, Median, and Mode are measures of:", options: ["Dispersion", "Central Tendency", "Skewness", "Kurtosis"], a: 1 },
+            { id: 83, subject: 'math', q: "Linear Regression finds:", options: ["A curved line", "A best-fit straight line", "The average", "The mode"], a: 1 },
+            { id: 84, subject: 'math', q: "Simplify: (1/2)^2", options: ["1/4", "1/2", "2", "4"], a: 0 },
+            { id: 85, subject: 'math', q: "What represents a Union of sets (A ∪ B)?", options: ["Elements only in A", "Elements only in B", "Elements in A or B", "Elements in A and B"], a: 2 },
+            { id: 86, subject: 'math', q: "Confidence Intervals are related to:", options: ["Point estimates", "Range estimates", "p-values", "Regression"], a: 1 },
+            { id: 87, subject: 'math', q: "If Principal=100, Rate=5%, Time=2, Interest is:", options: ["5", "10", "15", "20"], a: 1 },
+            { id: 88, subject: 'math', q: "Which is a logical statement?", options: ["Go away!", "What time is it?", "x + 1 = 2", "Run fast"], a: 2 },
+            { id: 89, subject: 'math', q: "A sample distribution describes:", options: ["The whole population", "A subset of the population", "A graph", "A hypothesis"], a: 1 },
+            { id: 90, subject: 'math', q: "In a Normal Distribution, mean = median = mode.", options: ["True", "False", "Sometimes", "Never"], a: 0 },
+            { id: 91, subject: 'math', q: "The slope of y = 2x + 3 is:", options: ["2", "3", "5", "1"], a: 0 },
+            { id: 92, subject: 'math', q: "Which inequality represents 'x is at most 5'?", options: ["x < 5", "x > 5", "x ≤ 5", "x ≥ 5"], a: 2 },
+            { id: 93, subject: 'math', q: "Simplify: x^(-2)", options: ["-2x", "1/x^2", "x^2", "2/x"], a: 1 },
+            { id: 94, subject: 'math', q: "In research, a hypothesis is:", options: ["A proven fact", "An educated guess", "A calculation", "A graph"], a: 1 },
+            { id: 95, subject: 'math', q: "Intersection (A ∩ B) means:", options: ["Elements in A or B", "Elements in both A and B", "Elements not in A", "Elements not in B"], a: 1 },
+            { id: 96, subject: 'math', q: "Down-payment reduces the:", options: ["Interest", "Loan amount", "Profit", "Tax"], a: 1 },
+            { id: 97, subject: 'math', q: "Standard deviation measures:", options: ["Center", "Spread", "Skewness", "Shape"], a: 1 },
+            { id: 98, subject: 'math', q: "If p is True and q is False, p AND q is:", options: ["True", "False", "Undefined", "Null"], a: 1 },
+            { id: 99, subject: 'math', q: "y-intercept of y = -3x + 7 is:", options: ["-3", "7", "3", "-7"], a: 1 },
+            { id: 100, subject: 'math', q: "Shares represent:", options: ["Debt", "Ownership equity", "Liability", "Asset purchase"], a: 1 }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let userAnswers = {};
+        let scores = { correct: 0, wrong: 0 };
+
+        // --- DOM ELEMENTS ---
+        const sections = {
+            science: document.getElementById('science-questions'),
+            logical: document.getElementById('logical-questions'),
+            english: document.getElementById('english-questions'),
+            math: document.getElementById('math-questions')
+        };
+        const mistakesContainer = document.getElementById('mistakes-container');
+        const scoreCorrectEl = document.getElementById('score-correct');
+        const scoreWrongEl = document.getElementById('score-wrong');
+        const progressTextEl = document.getElementById('progress-text');
+        const navButtons = document.querySelectorAll('.nav-btn');
+
+        // --- INITIALIZATION ---
+        function init() {
+            renderQuestions();
+            updateStats();
+        }
+
+        // --- RENDERING ---
+        function renderQuestions() {
+            questionsDB.forEach(q => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `q-card-${q.id}`;
+
+                let optionsHtml = '';
+                q.options.forEach((opt, idx) => {
+                    optionsHtml += `
+                        <label class="option-label">
+                            <input type="radio" name="q${q.id}" value="${idx}" onchange="handleAnswer(${q.id}, ${idx}, ${q.a})">
+                            ${String.fromCharCode(65 + idx)}. ${opt}
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="question-text">${q.id}. ${q.q}</div>
+                    <div class="options-grid">
+                        ${optionsHtml}
+                    </div>
+                    <div id="feedback-${q.id}" class="feedback"></div>
+                `;
+
+                if (sections[q.subject]) {
+                    sections[q.subject].appendChild(card);
+                }
+            });
+        }
+
+        // --- INTERACTION ---
+        function handleAnswer(qId, selectedIdx, correctIdx) {
+            userAnswers[qId] = selectedIdx;
+
+            const feedbackEl = document.getElementById(`feedback-${qId}`);
+            const cardEl = document.getElementById(`q-card-${qId}`);
+
+            feedbackEl.className = 'feedback';
+
+            if (selectedIdx === correctIdx) {
+                feedbackEl.classList.add('correct');
+                feedbackEl.textContent = "Correct! ✅";
+                // Remove review border if previously wrong
+                cardEl.classList.remove('review-mode');
+            } else {
+                feedbackEl.classList.add('wrong');
+                feedbackEl.textContent = `Wrong. Correct answer: ${String.fromCharCode(65 + correctIdx)}`;
+                cardEl.classList.add('review-mode');
+            }
+
+            updateStats();
+            updateMistakesTab();
+        }
+
+        function updateStats() {
+            let correct = 0;
+            let wrong = 0;
+            let answered = 0;
+
+            questionsDB.forEach(q => {
+                const ans = userAnswers[q.id];
+                if (ans !== undefined) {
+                    answered++;
+                    if (ans === q.a) correct++;
+                    else wrong++;
+                }
+            });
+
+            scores.correct = correct;
+            scores.wrong = wrong;
+
+            scoreCorrectEl.textContent = correct;
+            scoreWrongEl.textContent = wrong;
+            progressTextEl.textContent = `${answered}/100`;
+        }
+
+        function updateMistakesTab() {
+            mistakesContainer.innerHTML = '';
+
+            let wrongAnswers = questionsDB.filter(q => {
+                const ans = userAnswers[q.id];
+                return ans !== undefined && ans !== q.a;
+            });
+
+            if (wrongAnswers.length === 0) {
+                mistakesContainer.innerHTML = '<p style="color: #777; font-style: italic;">Great job! No wrong answers to review.</p>';
+                return;
+            }
+
+            wrongAnswers.forEach(q => {
+                const card = document.createElement('div');
+                card.className = 'question-card review-mode';
+
+                const userChoiceText = q.options[userAnswers[q.id]];
+                const correctChoiceText = q.options[q.a];
+
+                card.innerHTML = `
+                    <div class="question-text"><strong>Q${q.id}:</strong> ${q.q}</div>
+                    <div style="margin-bottom: 10px;">
+                        <span style="color: var(--error-color); font-weight: bold;">Your Answer: ${userChoiceText}</span>
+                    </div>
+                    <div>
+                        <span style="color: var(--success-color); font-weight: bold;">Correct Answer: ${correctChoiceText}</span>
+                    </div>
+                `;
+                mistakesContainer.appendChild(card);
+            });
+        }
+
+        // --- NAVIGATION ---
+        function showSection(sectionId) {
+            // Update Nav Buttons
+            navButtons.forEach(btn => {
+                if (btn.getAttribute('onclick').includes(sectionId)) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // Hide all sections
+            document.querySelectorAll('.subject-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+
+            // Show target section
+            const target = document.getElementById(sectionId);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            if (sectionId === 'mistakes') {
+                updateMistakesTab();
+            }
+        }
+
+        function resetExam() {
+            if (confirm("Are you sure you want to reset your progress?")) {
+                userAnswers = {};
+                document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+                document.querySelectorAll('.feedback').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.question-card').forEach(el => el.classList.remove('review-mode'));
+
+                updateStats();
+                updateMistakesTab();
+                showSection('science');
+            }
+        }
+
+        // Run on load
+        init();
+
+    </script>
+</body>
+
+</html>
